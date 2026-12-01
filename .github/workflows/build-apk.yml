@@ -1,0 +1,67 @@
+# Builds the TopBrandIndia APK on GitHub's servers — no Android Studio needed.
+# Push this folder as its own GitHub repository, then open Actions → latest run → Artifacts.
+# Tagging a commit like v1.0.0 also attaches the APK to a GitHub Release.
+name: Build TopBrandIndia APK
+
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      server_url:
+        description: 'Console address baked into the APK (e.g. https://topbrandindia.com)'
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      KEYSTORE_B64: ${{ secrets.TOPBRAND_KEYSTORE_BASE64 }}
+      SERVER_URL: ${{ inputs.server_url || vars.TOPBRAND_SERVER_URL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Set console address
+        if: env.SERVER_URL != ''
+        run: |
+          sed -i "s#^TOPBRAND_SERVER_URL=.*#TOPBRAND_SERVER_URL=${SERVER_URL}#" gradle.properties
+          grep TOPBRAND_SERVER_URL gradle.properties
+
+      - name: Decode signing key (optional)
+        if: env.KEYSTORE_B64 != ''
+        run: |
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/topbrand.jks"
+          echo "TOPBRAND_KEYSTORE=$RUNNER_TEMP/topbrand.jks" >> "$GITHUB_ENV"
+
+      - name: Build APKs
+        env:
+          TOPBRAND_KEYSTORE_PASSWORD: ${{ secrets.TOPBRAND_KEYSTORE_PASSWORD }}
+          TOPBRAND_KEY_ALIAS: ${{ secrets.TOPBRAND_KEY_ALIAS }}
+          TOPBRAND_KEY_PASSWORD: ${{ secrets.TOPBRAND_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug assembleRelease
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TopBrandIndia-apk
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            app/build/outputs/apk/release/*.apk
+
+      - name: Publish release for version tags
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: app/build/outputs/apk/release/*.apk
