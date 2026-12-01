@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="night">#0F121A</color>
+    <color name="night2">#171B26</color>
+    <color name="night_line">#222838</color>
+    <color name="lime">#C8F03C</color>
+    <color name="amber">#FFB020</color>
+    <color name="danger">#FF6B5E</color>
+    <color name="white">#FFFFFF</color>
+    <color name="side_text">#B9C0CE</color>
+    <color name="muted">#8A93A8</color>
+</resources>

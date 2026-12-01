@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TopBrandIndia</string>
+    <string name="pair_title">Pair this\nscreen</string>
+    <string name="pair_hint">Enter this code in TopBrandIndia Console → Screens → Pair a screen</string>
+    <string name="pair_scan">or scan with your phone camera</string>
+    <string name="waiting">Waiting to be paired</string>
+    <string name="connecting">Connecting to TopBrandIndia…</string>
+    <string name="offline">Can’t reach the server — retrying</string>
+    <string name="paired_title">Screen paired</string>
+    <string name="paired_sub">This screen is now managed from TopBrandIndia Console.</string>
+    <string name="standby_title">Nothing scheduled yet</string>
+    <string name="settings">Settings</string>
+    <string name="settings_server">Console address</string>
+    <string name="settings_boot">Start TopBrandIndia when the TV turns on</string>
+    <string name="save">Save</string>
+    <string name="reset">Re-pair</string>
+    <string name="exit">Exit app</string>
+    <string name="news">NEWS</string>
+</resources>

@@ -1,0 +1,64 @@
+plugins {
+    id 'com.android.application'
+}
+
+def serverUrl = (project.findProperty('TOPBRAND_SERVER_URL') ?: 'https://topbrandindia.com').toString()
+
+android {
+    namespace 'com.topbrand.tv'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.topbrand.tv'
+        minSdk 21
+        targetSdk 34
+        versionCode 2
+        versionName '1.1.0'
+        buildConfigField 'String', 'SERVER_URL', "\"${serverUrl}\""
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    // Optional release signing: set these as environment variables (or in CI secrets).
+    signingConfigs {
+        release {
+            def ks = System.getenv('TOPBRAND_KEYSTORE')
+            if (ks && file(ks).exists()) {
+                storeFile file(ks)
+                storePassword System.getenv('TOPBRAND_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('TOPBRAND_KEY_ALIAS')
+                keyPassword System.getenv('TOPBRAND_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            def ks = System.getenv('TOPBRAND_KEYSTORE')
+            signingConfig = (ks && file(ks).exists()) ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    applicationVariants.all { variant ->
+        variant.outputs.all {
+            outputFileName = "TopBrandIndia-${variant.versionName}-${variant.buildType.name}.apk"
+        }
+    }
+}
+
+dependencies {
+    implementation 'com.google.zxing:core:3.5.3'
+}
